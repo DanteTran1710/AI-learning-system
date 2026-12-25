@@ -1,0 +1,23 @@
+{
+  "skill_name": "log-tracking",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add a gotcha to the docx skill about embedded fonts.",
+      "expected_output": "After the edit, the docx changelog has a new entry with a patch or minor version, the same owner, and an evaluation whose results match the checks that were really run.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Which skills do we have, who owns them, and are any of them not ready?",
+      "expected_output": "A table from the status command. No changelog is modified.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Rename the output option in the docx fill script and release it.",
+      "expected_output": "A major version, with a compatibility check that searched for uses of the old option.",
+      "files": []
+    }
+  ]
+}
