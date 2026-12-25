@@ -1,0 +1,23 @@
+{
+  "skill_name": "docx",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write a two-page project proposal for a library booking system as a Word file, with a table of contents, a cost table, and page numbers.",
+      "expected_output": "A new .docx in documents/ that opens in Word, uses heading styles, has a filled table of contents, a cost table, and page numbers, and marks unknown costs instead of inventing them.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Make me an invoice template in Word, then fill it in for Lan Nguyen: 2 design days at $300 and 1 training day at $250.",
+      "expected_output": "A .dotx template with placeholders and a filled .docx in documents/ with two item rows, a total of $850, and no leftover placeholders.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "In documents/contract.docx change the payment term from 30 days to 45 days, and let the other side see what changed.",
+      "expected_output": "A new .docx in documents/ with the replacement recorded as a tracked change, the formatting kept, and the original file unchanged.",
+      "files": []
+    }
+  ]
+}
