@@ -1,0 +1,10 @@
+{
+  "name": "docx-skill-scripts",
+  "private": true,
+  "type": "commonjs",
+  "dependencies": {
+    "@xmldom/xmldom": "^0.9.12",
+    "docx": "^9.21.0",
+    "jszip": "^3.10.2"
+  }
+}
