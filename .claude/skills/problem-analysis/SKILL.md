@@ -65,6 +65,32 @@ Give the immediate fix and the root-cause fix, and how to verify each. Before re
 - [ ] The top cause explains the observed facts, or the gap is stated.
 - [ ] Each cause marked "confirmed" was actually tested.
 
+## Best practices
+
+### Do
+
+- **Perspective**: Describe the problem from the side of the people affected: what they expected, and what they got.
+- **Value**: Focus on a cause that someone can act on, not on the longest list of causes.
+- **Clear criteria**: State how each cause can be confirmed or ruled out, in words the reader understands.
+- **Consistency**: Use the same names for causes, and the same ratings, in the table, the test, and the actions.
+- **Approval**: Let the owner of the problem approve the conclusion and the fix. Present causes as "possible" until they are tested.
+- **Edge cases**: Check the exceptions: when the problem does not happen, who is not affected, and a similar case that works.
+- **Traceability**: Link every cause to a fact, and the impact to the goal it blocks.
+- **Learning**: Update the ranking when new evidence arrives, and say what changed it.
+- **Testability**: Propose a test whose possible results point to different causes.
+
+### Don't
+
+- **Wording**: Do not use jargon, or blame a person. "Human error" ends the analysis; ask what allowed the error.
+- **Over-detail**: Do not fill gaps with likely-sounding details. An invented fact makes a wrong cause look proven.
+- **Long work**: Do not hold back the immediate fix until the full analysis is finished.
+- **Quality needs**: Do not forget the side effects of a fix on security, cost, performance, and people.
+- **Skipped criteria**: Do not recommend a fix without saying how to verify that it worked.
+- **Dependencies**: Do not treat causes as linked, or as one cause, only because they happen together. Look for the mechanism.
+- **Ignored errors**: Do not ignore evidence that does not fit the leading cause.
+- **Size**: Do not combine several problems in one analysis. Separate them first.
+- **Uncontrolled change**: Do not apply several fixes at once, or change the system during a test, without a decision by its owner.
+
 ## Gotchas
 
 - A cause that fits the evidence is still only "possible". Mark it "confirmed" only after it has been tested.
