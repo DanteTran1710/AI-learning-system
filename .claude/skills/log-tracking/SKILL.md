@@ -70,6 +70,32 @@ node .claude/skills/log-tracking/scripts/log.js add <skill> <temp>/entry.json
 
 Run `status` again to confirm that the skill is up to date.
 
+## Best practices
+
+### Do
+
+- **Perspective**: Write each change for the people who use the skill: what they will notice.
+- **Value**: Focus on the effect of the change, not on the edit. Git already shows which lines changed.
+- **Clear criteria**: Give evidence that is clear and easy to check: what was run, and what happened.
+- **Consistency**: Use the same version rules, check names, and results for every skill.
+- **Approval**: Ask the skill's owner to approve a new version. "Released" means that the checks passed, not that the owner approved it.
+- **Edge cases**: Test the skill on bad input and unusual requests, not only on the normal case.
+- **Traceability**: Link the change to its reason: the request, the defect, or the goal behind it.
+- **Learning**: When a released version turns out to have a problem, fix it and log a new version that says what was learned.
+- **Testability**: Choose checks that could fail because of this change. A test that is sure to pass shows nothing.
+
+### Don't
+
+- **Wording**: Do not use vague or technical descriptions such as "refactored" or "various fixes".
+- **Over-detail**: Do not list every small edit, or claim more than was tested.
+- **Long work**: Do not collect weeks of changes in one entry. Log when a piece of work is finished.
+- **Quality needs**: Do not forget the effects on compatibility, security, and speed.
+- **Skipped criteria**: Do not skip the evaluation, or reuse the evidence of an earlier version.
+- **Dependencies**: Do not copy one entry to several skills. Each has its own version, risks, and evidence.
+- **Ignored errors**: Do not hide a failed check or one that was not run.
+- **Size**: Do not put unrelated changes in one version when they can be released separately.
+- **Uncontrolled change**: Do not change the owner, or edit an old entry, without the owner's decision.
+
 ## Gotchas
 
 - The owner is the person responsible for the skill, not whoever made the last edit. It stays the same until an entry names a new one. Change it only when the user says so.

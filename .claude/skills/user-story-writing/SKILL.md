@@ -55,6 +55,32 @@ Check each story against INVEST. Fix any story that fails, then check it again. 
 - [ ] **Small**: fits in one iteration.
 - [ ] **Testable**: every criterion can clearly pass or fail.
 
+## Best practices
+
+### Do
+
+- **Perspective**: Write from the user's point of view, in the words the users themselves use.
+- **Value**: Focus on the value of the result, not on how it will be built. If someone asks for a solution, record it, then look for the need behind it.
+- **Clear criteria**: Define acceptance criteria that anyone on the team can understand. Give each one a single behavior and real values: "a 6 MB file, when the limit is 5 MB".
+- **Consistency**: Use the same format, role names, and terms in every story.
+- **Approval**: Treat the stories as drafts until the Product Owner approves them. Show conflicts between roles as open questions for the Product Owner.
+- **Edge cases**: Include edge cases and error scenarios: invalid input, limits, missing permission, failure.
+- **Traceability**: Link every story to a requirement or business goal in its Source field. If there is none, write "unknown" and add an open question.
+- **Learning**: Update stories when feedback, a demo, or a test teaches something new. Keep the story's ID, and say what changed and why.
+- **Testability**: Write stories that can be tested. The result must be something the user can observe, not "the database is updated".
+
+### Don't
+
+- **Wording**: Do not use technical words, or tell a long story. One sentence for the need is enough.
+- **Over-detail**: Do not add details that are excessive, out of scope, or not confirmed. A wrong detail costs more than an open question.
+- **Long work**: Do not write a story that needs more than one sprint.
+- **Quality needs**: Do not forget non-functional requirements such as security, performance, and accessibility.
+- **Skipped criteria**: Do not skip the acceptance criteria, even for a small story.
+- **Dependencies**: Do not make stories depend on each other without need. Note the dependencies that cannot be avoided.
+- **Ignored errors**: Do not describe only the main path. Most defects come from the cases nobody described.
+- **Size**: Do not put several goals in one story. More than about 7 criteria is a sign that it should be split.
+- **Uncontrolled change**: Do not change a story during a sprint without a decision by the Product Owner and the team.
+
 ## Gotchas
 
 - Do not split a story into frontend, backend, and database. None of those parts is useful to the user alone.
@@ -67,3 +93,4 @@ Check each story against INVEST. Fix any story that fails, then check it again. 
 1. Summary table: ID, title, role, priority.
 2. The stories, in the template's format.
 3. Open questions.
+4. Approval: state that the stories are a draft until the Product Owner approves them.

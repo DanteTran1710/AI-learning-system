@@ -20,9 +20,9 @@
 > **Rules**: <business rules and non-functional needs>
 > **Dependencies**: <other stories or services>
 > **Assumptions**: <what needs confirmation>
-> **Source**: <problem and requirement IDs>
+> **Source**: <business goal, or problem and requirement IDs>
 
-Leave out any field that has nothing to say.
+Leave out any field that has nothing to say, except Source. If a story has no known source, write "unknown" and add an open question.
 
 ## Example
 

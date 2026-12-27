@@ -90,6 +90,32 @@ Look for cut-off text, broken tables, empty pages, wrong fonts, and leftover pla
 
 If Word is not available, or the pages cannot be displayed, do the structure check, read the result back with `read.js`, and tell the user that the layout was not checked.
 
+## Best practices
+
+### Do
+
+- **Perspective**: Write for the person who will open the file, not for the person who asked for it.
+- **Value**: Focus on what the document must achieve: a decision, a signature, or an answer. Put that first.
+- **Clear criteria**: Agree on what "finished" means: the required sections, the length, the language, and the format.
+- **Consistency**: Use the same styles, terms, and number formats throughout. In an existing document, follow the ones it has.
+- **Approval**: Treat the file as a draft until its owner approves it. Use tracked changes when someone must review the edits.
+- **Edge cases**: Test unusual content: long names, empty fields, many table rows, and special characters.
+- **Traceability**: Link facts and figures to their source, and say which ones you supplied.
+- **Learning**: When the user corrects something, apply it to the whole document, and to the template if there is one.
+- **Testability**: Make the result checkable: run `check.js`, look at every page, and compare the counts from `fill.js` with what you expected.
+
+### Don't
+
+- **Wording**: Do not use technical words the reader does not know, or mention how the file was made.
+- **Over-detail**: Do not add sections, decoration, or facts that nobody asked for.
+- **Long work**: Do not build a long document in one pass. Agree on the outline first, then fill the sections.
+- **Quality needs**: Do not forget accessibility and layout: real headings, table header rows, image descriptions, and readable fonts.
+- **Skipped criteria**: Do not deliver without the structure and appearance checks.
+- **Dependencies**: Do not depend on fonts, linked files, or programs that the reader may not have.
+- **Ignored errors**: Do not ignore a script error or a leftover placeholder.
+- **Size**: Do not replace a short, common text such as "30". Every match changes, so use a longer phrase: "within 30 days".
+- **Uncontrolled change**: Do not restyle, reword, accept tracked changes, or overwrite a file without the user's decision.
+
 ## Gotchas
 
 - Word often splits one visible word over several XML runs, so searching the XML for `{{name}}` can fail. `fill.js` handles this.
