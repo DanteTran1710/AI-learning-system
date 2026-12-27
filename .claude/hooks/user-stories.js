@@ -186,6 +186,11 @@ function refuseTicket(toolInput) {
 }
 
 function pre(input) {
+  // Another agent would not have this agent's hooks, so it could create tickets without the gate.
+  if (/^(Agent|Task)$/.test(input.tool_name)) {
+    const type = input.tool_input && input.tool_input.subagent_type;
+    return type === 'context-researcher' ? null : 'this agent may start only the context-researcher agent';
+  }
   if (createsJiraTicket(input)) return refuseTicket(input.tool_input);
   if (/^(Write|Edit)$/.test(input.tool_name)) {
     const file = inStories(input.tool_input && input.tool_input.file_path);

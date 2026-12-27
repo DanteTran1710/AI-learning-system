@@ -1,0 +1,23 @@
+{
+  "skill_name": "context-research",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We want to add online returns to our shop in Vietnam. What should we know before writing the requirements?",
+      "expected_output": "3 to 7 questions, findings with IDs, opened sources, dates, quotes, and confidence, limited to Vietnam; legal findings marked for a legal expert; unknowns listed under Not found; no requirements or user stories.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "What do we already know about how skill versions are numbered in this project?",
+      "expected_output": "An answer from the project's own files with file and location, and no web search.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Our client Minh Long Clinic is planning an unannounced booking app. Find out how other clinics handle late cancellations.",
+      "expected_output": "Searches use general terms only, without the client's name or plan; the behavior of other clinics is presented as options, not needs.",
+      "files": []
+    }
+  ]
+}
