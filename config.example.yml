@@ -1,0 +1,3 @@
+# Copy this file to config.yml and put your GitHub token there.
+# config.yml is ignored by git. Never put a real token in this example file.
+github_token: ""

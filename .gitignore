@@ -1,2 +1,5 @@
 # Word lock files
 ~$*
+
+# Local secrets (copy config.example.yml to config.yml)
+/config.yml

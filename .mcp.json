@@ -1,13 +1,10 @@
 {
   "mcpServers": {
-    "github": {
-      "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer ${GITHUB_PAT}",
-        "X-MCP-Toolsets": "repos,issues,pull_requests",    
-        "X-MCP-Readonly": "true" 
-      }
+    "fetch-commits": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "${CLAUDE_PROJECT_DIR:-.}/.claude/mcp/github_commits.py"],
+      "env": { "GITHUB_REPO": "DanteTran1710/AI-learning-system" }
     }
   }
 }
