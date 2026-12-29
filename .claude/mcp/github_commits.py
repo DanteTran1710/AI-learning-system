@@ -2,15 +2,22 @@
 # requires-python = ">=3.10"
 # dependencies = ["mcp>=2.4,<3", "httpx2>=2.10,<3", "pyyaml>=6,<7"]
 # ///
-"""Custom MCP server that declares one read-only tool: fetch_commits.
+"""Custom MCP server with four tools.
+
+fetch_commits  read-only, reads commits from the GitHub API
+push_changes   commits all local changes and pushes the current branch
+list_branches  lists local and GitHub branches
+delete_branch  deletes one merged branch, locally and on GitHub
 
 Run:  uv run --script .claude/mcp/github_commits.py
 Env:  GITHUB_REPO  owner/name of the repository (required)
-Token: github_token in config.yml at the project root (optional for a public repository)
+Token: github_token in config.yml at the project root (optional for a public repository).
+       Only fetch_commits logs in with it. The other tools use the login saved in git.
 """
 
 import asyncio
 import os
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +28,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 REPO = os.environ.get("GITHUB_REPO", "")
-CONFIG_FILE = Path(__file__).resolve().parents[2] / "config.yml"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_FILE = PROJECT_ROOT / "config.yml"
 PAGE_SIZE = 100
 
-mcp = MCPServer("fetch-commits", version="1.0.0", log_level="WARNING")
+mcp = MCPServer("fetch-commits", version="1.2.0", log_level="WARNING")
 
 
 def read_token() -> str:
@@ -103,6 +111,161 @@ async def fetch_commits(branch: str | None = None, since: str | None = None) -> 
 
     ordered = sorted(commits.values(), key=lambda c: c["date"], reverse=True)
     return {"repo": REPO, "count": len(ordered), "commits": ordered}
+
+
+async def git(*args: str, stdin: str = "", ok: tuple[int, ...] = (0,)) -> str:
+    """Run git in the project and return its output. Never waits for a login prompt."""
+    try:
+        res = await asyncio.to_thread(
+            subprocess.run,
+            ["git", *args],
+            cwd=PROJECT_ROOT,
+            input=stdin,  # also keeps git away from the MCP stdin stream
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GCM_INTERACTIVE": "never"},
+        )
+    except FileNotFoundError:
+        raise ToolError("git is not installed or not on PATH.") from None
+    except subprocess.TimeoutExpired:
+        raise ToolError(f"git {args[0]} took longer than 120 seconds.") from None
+    if res.returncode not in ok:
+        raise ToolError(f"git {args[0]} failed: {(res.stderr or res.stdout).strip()[-1000:]}")
+    return res.stdout.strip()
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
+    )
+)
+async def push_changes(message: str) -> dict[str, Any]:
+    """Commit ALL local changes, including new files, and push the current branch to origin.
+
+    Use only when the user asks to push. Review git status and the diff first.
+    Files ignored by git are not included. Never force-pushes. When there is
+    nothing to commit, it pushes the commits that were not pushed yet.
+
+    Args:
+        message: Commit message that describes the changes.
+    """
+    if not message.strip():
+        raise ToolError("The commit message is empty.")
+    branch = await git("branch", "--show-current")
+    if not branch:
+        raise ToolError("No branch is checked out (detached HEAD).")
+
+    await git("add", "--all")
+    if token := read_token():
+        # The token goes through stdin so that it does not show in the process list.
+        leaks = await git("grep", "--cached", "-l", "-F", "-f", "-", stdin=token + "\n", ok=(0, 1))
+        if leaks:
+            raise ToolError(f"Stopped before the commit: github_token is in {leaks}. Remove it first.")
+
+    files = (await git("diff", "--cached", "--name-only")).splitlines()
+    if files:
+        await git("commit", "--file=-", stdin=message)
+    try:
+        await git("push", "--set-upstream", "origin", f"HEAD:refs/heads/{branch}")
+    except ToolError as err:
+        raise ToolError(f"{err}\nThe changes are committed locally but not pushed.") from None
+    return {"branch": branch, "commit": await git("rev-parse", "HEAD"), "committed_files": files}
+
+
+async def read_branches() -> tuple[str, dict[str, dict[str, Any]]]:
+    """Return the default branch and every branch, after updating from origin."""
+    await git("fetch", "--prune", "origin")
+    head = await git("ls-remote", "--symref", "origin", "HEAD")
+    prefix = "ref: refs/heads/"
+    if not head.startswith(prefix):
+        raise ToolError("Could not find the default branch of origin.")
+    default = head.splitlines()[0].removeprefix(prefix).split("\t")[0]
+    current = await git("branch", "--show-current")
+
+    branches: dict[str, dict[str, Any]] = {}
+    for side, root in (("local", "refs/heads/"), ("remote", "refs/remotes/origin/")):
+        for line in (await git("for-each-ref", "--format=%(refname) %(objectname)", root)).splitlines():
+            ref, sha = line.split(" ")
+            name = ref.removeprefix(root)
+            if side == "remote" and name == "HEAD":
+                continue
+            branch = branches.setdefault(
+                name,
+                {
+                    "name": name,
+                    "default": name == default,
+                    "current": name == current,
+                    "local": None,
+                    "remote": None,
+                    "unmerged_commits": 0,
+                },
+            )
+            branch[side] = sha
+            missing = int(await git("rev-list", "--count", ref, f"^refs/remotes/origin/{default}"))
+            branch["unmerged_commits"] = max(branch["unmerged_commits"], missing)
+    return default, branches
+
+
+@mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
+async def list_branches() -> dict[str, Any]:
+    """List every branch, both on this computer and on GitHub (origin).
+
+    "local" and "remote" are the latest commit on each side, or null when the
+    branch is not there. "unmerged_commits" counts the commits that are not in
+    the default branch on GitHub.
+    """
+    default, branches = await read_branches()
+    ordered = sorted(branches.values(), key=lambda b: (not b["default"], b["name"]))
+    return {"default_branch": default, "count": len(ordered), "branches": ordered}
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
+    )
+)
+async def delete_branch(branch_name: str) -> dict[str, Any]:
+    """Delete one branch, both on this computer and on GitHub (origin).
+
+    Use only when the user asks to delete this branch. Refuses the default
+    branch, the current branch, and a branch with commits that are not in the
+    default branch. The result has the commit needed to restore the branch.
+
+    Args:
+        branch_name: Exact name from list_branches, without "origin/".
+    """
+    default, branches = await read_branches()
+    branch = branches.get(branch_name)
+    if branch is None:
+        raise ToolError(f"There is no branch {branch_name!r}. Branches: {', '.join(sorted(branches))}")
+    if branch["default"]:
+        raise ToolError(f"{branch_name} is the default branch, so it is not deleted.")
+    if branch["current"]:
+        raise ToolError(f"{branch_name} is checked out. Switch to another branch first.")
+    if branch["unmerged_commits"]:
+        raise ToolError(
+            f"{branch_name} has {branch['unmerged_commits']} commit(s) that are not in {default}, "
+            "so it is not deleted."
+        )
+
+    # Local first: if it fails, GitHub is not changed.
+    if branch["local"]:
+        await git("branch", "-D", "--", branch_name)
+    if branch["remote"]:
+        ref = f"refs/heads/{branch_name}"
+        try:
+            # The lease stops the delete when somebody pushed to the branch in the meantime.
+            await git("push", f"--force-with-lease={ref}:{branch['remote']}", "origin", f":{ref}")
+        except ToolError as err:
+            done = "The local branch is deleted, but" if branch["local"] else "Nothing is deleted:"
+            raise ToolError(f"{err}\n{done} the branch is still on GitHub.") from None
+    return {
+        "deleted": branch_name,
+        "deleted_local_commit": branch["local"],
+        "deleted_remote_commit": branch["remote"],
+    }
 
 
 if __name__ == "__main__":
