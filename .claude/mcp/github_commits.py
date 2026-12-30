@@ -13,26 +13,81 @@ Run:  uv run --script .claude/mcp/github_commits.py
 Env:  GITHUB_REPO  owner/name of the repository (required)
 Token: github_token in config.yml at the project root (optional for a public repository).
        Only fetch_commits logs in with it. The other tools use the login saved in git.
+Logs:  every tool call is added as a JSON entry to a file in logs/ (ignored by git):
+       tool_result.md    calls that worked
+       is_error_tool.md  calls that failed
 """
 
 import asyncio
+import json
 import os
 import subprocess
+import sys
+from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import httpx2
 import yaml
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
+from pydantic import Field
 
 REPO = os.environ.get("GITHUB_REPO", "")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FILE = PROJECT_ROOT / "config.yml"
+LOG_DIR = PROJECT_ROOT / "logs"
 PAGE_SIZE = 100
 
-mcp = MCPServer("fetch-commits", version="1.2.0", log_level="WARNING")
+# Every tool has this argument. Only the log uses it.
+PromptDescription = Annotated[
+    str, Field(description="One sentence that says what the user asked for. It is saved in the log.")
+]
+
+
+def write_log(kind: str, tool: str, prompt_description: str, result: Any) -> None:
+    """Add one JSON entry to logs/<kind>.md. A log problem never stops the tool."""
+    now = datetime.now().astimezone().isoformat(timespec="seconds")
+    entry = {
+        "type": kind,
+        "tool": tool,
+        "prompt_description": prompt_description,
+        "timestamp": now,
+        "result": result,
+    }
+    try:
+        text = json.dumps(entry, indent=2, ensure_ascii=False, default=str)
+        try:
+            token = read_token()
+        except ToolError:
+            token = ""
+        if token:
+            text = text.replace(token, "[REDACTED]")
+        LOG_DIR.mkdir(exist_ok=True)
+        file = LOG_DIR / f"{kind}.md"
+        title = "" if file.exists() else f"# {kind}\n"
+        with file.open("a", encoding="utf-8") as log:
+            log.write(f"{title}\n## {now} {tool}\n\n```json\n{text}\n```\n")
+    except (OSError, ValueError) as err:
+        print(f"Could not write the {kind} log: {err}", file=sys.stderr)
+
+
+class LoggedMCPServer(MCPServer):
+    """MCP server that logs the result or the error of every tool call."""
+
+    async def call_tool(self, name: str, arguments: dict[str, Any], context: Any = None) -> Any:
+        prompt = str(arguments.get("prompt_description", ""))
+        try:
+            result = await super().call_tool(name, arguments, context)
+        except Exception as err:
+            write_log("is_error_tool", name, prompt, str(err))
+            raise
+        write_log("tool_result", name, prompt, result.structured_content)
+        return result
+
+
+mcp = LoggedMCPServer("fetch-commits", version="1.3.0", log_level="WARNING")
 
 
 def read_token() -> str:
@@ -66,7 +121,9 @@ async def get_all(client: httpx2.AsyncClient, route: str, **params: str) -> list
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
-async def fetch_commits(branch: str | None = None, since: str | None = None) -> dict[str, Any]:
+async def fetch_commits(
+    prompt_description: PromptDescription, branch: str | None = None, since: str | None = None
+) -> dict[str, Any]:
     """Fetch every commit of the configured GitHub repository, newest first.
 
     Reads GitHub directly, so commits that were not pushed are not included.
@@ -141,7 +198,7 @@ async def git(*args: str, stdin: str = "", ok: tuple[int, ...] = (0,)) -> str:
         read_only_hint=False, destructive_hint=False, idempotent_hint=False, open_world_hint=True
     )
 )
-async def push_changes(message: str) -> dict[str, Any]:
+async def push_changes(message: str, prompt_description: PromptDescription) -> dict[str, Any]:
     """Commit ALL local changes, including new files, and push the current branch to origin.
 
     Use only when the user asks to push. Review git status and the diff first.
@@ -209,7 +266,7 @@ async def read_branches() -> tuple[str, dict[str, dict[str, Any]]]:
 
 
 @mcp.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
-async def list_branches() -> dict[str, Any]:
+async def list_branches(prompt_description: PromptDescription) -> dict[str, Any]:
     """List every branch, both on this computer and on GitHub (origin).
 
     "local" and "remote" are the latest commit on each side, or null when the
@@ -226,7 +283,7 @@ async def list_branches() -> dict[str, Any]:
         read_only_hint=False, destructive_hint=True, idempotent_hint=False, open_world_hint=True
     )
 )
-async def delete_branch(branch_name: str) -> dict[str, Any]:
+async def delete_branch(branch_name: str, prompt_description: PromptDescription) -> dict[str, Any]:
     """Delete one branch, both on this computer and on GitHub (origin).
 
     Use only when the user asks to delete this branch. Refuses the default
