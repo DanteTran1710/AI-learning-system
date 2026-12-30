@@ -13,7 +13,7 @@ Run:  uv run --script .claude/mcp/github_commits.py
 Env:  GITHUB_REPO  owner/name of the repository (required)
 Token: github_token in config.yml at the project root (optional for a public repository).
        Only fetch_commits logs in with it. The other tools use the login saved in git.
-Logs:  every tool call is added as a JSON entry to a file in logs/ (ignored by git):
+Logs:  every tool call is added as a JSON entry to a file in logs/:
        tool_result.md    calls that worked
        is_error_tool.md  calls that failed
 """

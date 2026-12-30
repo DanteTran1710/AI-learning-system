@@ -3,6 +3,3 @@
 
 # Local secrets (copy config.example.yml to config.yml)
 /config.yml
-
-# Tool logs of the MCP server
-/logs/
