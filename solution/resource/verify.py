@@ -22,6 +22,23 @@ MIN_QUOTE = 7  # a very short quote would be found in almost every output
 COMMIT_ID = re.compile(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
 
 
+# The types of AG01. Every run gets exactly one of them in the run log.
+ERROR_TYPES = {
+    "temporary": "works later without a change, e.g. a rate limit",
+    "setup": "a program, key, or setting is missing",
+    "input": "the request has a wrong or old value",
+    "refused": "a safety rule stopped the action",
+    "code": "our own code gives a wrong result",
+    "unknown": "none of the others, or the cause was not found",
+}
+ERROR_TYPE_FIELD = {
+    "type": "string",
+    "enum": list(ERROR_TYPES),
+    "description": "Type of the error. "
+    + " ".join(f"{name}: {meaning}." for name, meaning in ERROR_TYPES.items()),
+}
+
+
 class AnswerError(ValueError):
     """The answer does not fit the schema."""
 
@@ -31,6 +48,7 @@ class Answer:
     cause: str
     evidence: tuple[str, ...]
     solution: str
+    error_type: str
 
     @classmethod
     def parse(cls, data: dict[str, Any]) -> "Answer":
@@ -39,12 +57,16 @@ class Answer:
         for name, value in (("cause", cause), ("solution", solution)):
             if not isinstance(value, str) or not value.strip():
                 raise AnswerError(f"schema: {name} must be a text that is not empty.")
-        if not isinstance(evidence, list) or not evidence:
+        if not isinstance(evidence, (list, tuple)) or not evidence:
             raise AnswerError("schema: evidence must be a list with at least one quote.")
         for number, quote in enumerate(evidence, 1):
             if not isinstance(quote, str) or len(quote.strip()) < MIN_QUOTE:
                 raise AnswerError(f"schema: evidence {number} needs {MIN_QUOTE} or more characters.")
-        return cls(cause.strip(), tuple(quote.strip() for quote in evidence), solution.strip())
+        error_type = data.get("error_type")
+        if error_type not in ERROR_TYPES:
+            raise AnswerError(f"schema: error_type must be one of {', '.join(ERROR_TYPES)}.")
+        quotes = tuple(quote.strip() for quote in evidence)
+        return cls(cause.strip(), quotes, solution.strip(), error_type)
 
 
 def read_back(
@@ -80,6 +102,7 @@ ANSWER_TOOL: dict[str, Any] = {
             "items": text("One quote that proves the cause, copied exactly from a tool output."),
         },
         solution=text("What to do now, with the exact commands."),
+        error_type=ERROR_TYPE_FIELD,
     ),
 }
 

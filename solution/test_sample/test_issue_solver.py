@@ -46,8 +46,9 @@ def plan(*steps):
     return reply(use("write_plan", steps=list(steps)))
 
 
-def final(solution="Solved.", evidence=("result b",), cause="The branch was deleted."):
-    return reply(use("submit_answer", cause=cause, evidence=list(evidence), solution=solution))
+def final(solution="Solved.", evidence=("result b",), cause="The branch was deleted.", kind="input"):
+    data = {"cause": cause, "evidence": list(evidence), "solution": solution, "error_type": kind}
+    return reply(use("submit_answer", **data))
 
 
 def approve(prompt, timeout):
@@ -359,10 +360,10 @@ class VerifyTests(unittest.TestCase):
 
     def test_judge_sees_only_answers_that_pass_the_checks(self):
         cases = {
-            "schema": final(evidence=[]),
-            "read-back": final(evidence=["invented quote"]),
+            "schema": [final(evidence=[]), final(kind="strange")],
+            "read-back": [final(evidence=["invented quote"])],
         }
-        for check, wrong in cases.items():
+        for check, wrong in ((check, wrong) for check, all in cases.items() for wrong in all):
             with self.subTest(check):
                 result, feedback = self.run_loop(wrong, ASK)
                 self.assertEqual(result.judge_calls, 0)
@@ -417,7 +418,7 @@ class VerifyTests(unittest.TestCase):
         self.assertEqual(result.exit, "escalate")
 
     def test_commits_in_the_answer_must_exist(self):
-        answer = Answer("Merged as 977f830 on 20261225.", ("a quote",), "git branch old b06f47f")
+        answer = Answer("Merged as 977f830 on 20261225.", ("a quote",), "git branch old b06f47f", "input")
         self.assertEqual(read_back(answer, ["a quote"], lambda commit: True), [])
         checked = []
         problems = read_back(answer, ["a quote"], lambda commit: checked.append(commit))

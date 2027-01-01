@@ -7,7 +7,7 @@
 It always stops (AG02), keeps its context small (AG05), works with a plan that the
 code checks (AG06, see plan.py), verifies its answer (AG07, see verify.py),
 remembers facts for the next run (AG08, see memory.py), and can continue after a crash
-(AG09, see checkpoint.py).
+(AG09, see checkpoint.py). Every run gets one entry in logs/agent_runs.md (see run_log.py).
 
 The loop has six exits. The code decides them, not the prompt:
   finished     the answer passed all checks and the judge
@@ -47,9 +47,12 @@ from typing import Any
 
 from checkpoint import Run, RunError
 from memory import MEMORY_TOOLS, Memory, MemoryRefused
-from plan import Plan, PlanError, plan_tool
+from plan import Plan, PlanError, plan_tool, record, text
+from run_log import log_run
 from verify import (
     ANSWER_TOOL,
+    ERROR_TYPE_FIELD,
+    ERROR_TYPES,
     JUDGE_SYSTEM,
     MIN_QUOTE,
     VERDICT_TOOL,
@@ -94,6 +97,7 @@ class Limits:
 class Result:
     exit: str
     detail: str
+    error_type: str = "unknown"  # one of ERROR_TYPES
     steps: int = 0
     dollars: float = 0
     seconds: float = 0
@@ -200,12 +204,18 @@ TOOLS = [
     plan_tool(READ_ONLY_TOOLS),
     ANSWER_TOOL,
     *MEMORY_TOOLS,
-    tool(
-        "ask_human",
-        "Hand the issue to a person. Use it when the solution changes something (delete, push, "
-        "install, settings), or when you cannot find the cause.",
-        question="What the person must decide, with what you found and the exact command you propose.",
-    ),
+    {
+        "name": "ask_human",
+        "description": (
+            "Hand the issue to a person. Use it when the solution changes something (delete, push, "
+            "install, settings), or when you cannot find the cause."
+        ),
+        "strict": True,
+        "input_schema": record(
+            question=text("What the person must decide, what you found, and the exact command you propose."),
+            error_type=ERROR_TYPE_FIELD,
+        ),
+    },
 ]
 
 SYSTEM = (
@@ -495,7 +505,7 @@ def solve(
             answer = Answer.parse(data)
         except AnswerError as err:
             return refuse([str(err)])
-        result.answer = answer
+        result.answer, result.error_type = answer, answer.error_type
         if answer in state.refused:
             return refuse(["This answer is the same as one that was refused."])
         outputs = [output for _, output in state.outputs]
@@ -548,6 +558,8 @@ def solve(
             if request["type"] != "tool_use":
                 continue
             if request["name"] == "ask_human":
+                if request["input"].get("error_type") in ERROR_TYPES:
+                    result.error_type = request["input"]["error_type"]
                 raise StopLoop("escalate", str(request["input"].get("question", "")))
             if request["name"] not in (*OWN_TOOLS, *tools):
                 call = f"{request['name']} {json.dumps(request['input'])}"
@@ -716,6 +728,7 @@ def main() -> None:
         error, limits = settings["error"], Limits(**settings["limits"])
         result = solve(error, *claude(), limits=limits, memory=Memory(settings["user"]), run=run)
         print(json.dumps(asdict(result), indent=2, ensure_ascii=False))
+        log_run(run.id, error, result)
         if result.needs_human:
             print(f"A person must continue: {hand_over(error, result, run.id)}", file=sys.stderr)
             sys.exit(2)
