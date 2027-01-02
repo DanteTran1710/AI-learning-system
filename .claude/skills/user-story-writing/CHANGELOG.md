@@ -4,9 +4,26 @@ Written by the log-tracking skill. Do not edit by hand.
 
 | Owner | Version | Decision | Updated |
 |---|---|---|---|
-| Dante Tran | 1.3.0 | Released with notes | 2026-12-27 |
+| Dante Tran | 1.4.0 | Released | 2027-01-02 |
 
-<!-- fingerprint: aaf547bc4a3a4004 -->
+<!-- fingerprint: 58a05ea83c02565d -->
+
+## 1.4.0 (2027-01-02, minor)
+
+**Changed by**: Claude, requested by Dante Tran
+
+- In a case folder, each story is saved in its own file, US-<nn>-<short-name>.md. Without a case folder, nothing changes
+- Stories start from the requirements, problems, and research of the case, and name them in Source
+
+**Release evaluation**: Released
+
+| Check | Result | Evidence |
+|---|---|---|
+| structure | pass | Name, description (376 characters), length (102 lines), and links are valid |
+| triggering | n/a | The description did not change |
+| behavior | pass | Ran business-analysis live once on short library notes (2027-01-02, $2.10): 5 story files. Review round 1 found 3 errors in them, and round 2 passed. Use without a case folder was not run |
+| scripts | n/a | The skill has no scripts |
+| compatibility | pass | The hook reads the same story template and checks the file name, ID, and links; 48 of 48 scripted hook checks passed |
 
 ## 1.3.0 (2026-12-27, minor)
 

@@ -4,9 +4,27 @@ Written by the log-tracking skill. Do not edit by hand.
 
 | Owner | Version | Decision | Updated |
 |---|---|---|---|
-| Dante Tran | 1.0.0 | Released | 2026-12-27 |
+| Dante Tran | 1.1.0 | Released | 2027-01-02 |
 
-<!-- fingerprint: 78553144561bab8d -->
+<!-- fingerprint: 9b18fed768f30d79 -->
+
+## 1.1.0 (2027-01-02, minor)
+
+**Changed by**: Claude, requested by Dante Tran
+
+- In a case folder, the result is saved as context.md, and only a short handoff is returned. Without a case folder, nothing changes
+- It starts from the request and the handoff it was given
+- The output starts with a title line
+
+**Release evaluation**: Released
+
+| Check | Result | Evidence |
+|---|---|---|
+| structure | pass | Name, description (532 characters), length (137 lines), and links are valid |
+| triggering | n/a | The description did not change |
+| behavior | pass | Ran business-analysis live once on short library notes (2027-01-02, $2.10): context.md was saved with 15 findings. The reviewer found one summary line that did not match its own findings. Use without a case folder was not run again |
+| scripts | n/a | The skill has no scripts |
+| compatibility | pass | context-researcher can now write, but its hook allows only context.md; tested with 2 blocked writes |
 
 ## 1.0.0 (2026-12-27, initial)
 

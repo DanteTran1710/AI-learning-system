@@ -18,6 +18,7 @@ Find what is already known, so that the analysis does not rest on guesses. Match
 
 ### 1. Turn the topic into questions
 
+- Start from the context you were given: the request, the handoff, and what is already known. In a case folder, read `request.md` first.
 - State the decision or work that the research supports.
 - Write 3 to 7 questions whose answers could change that work. Cover only the areas that matter:
 
@@ -104,9 +105,14 @@ Find what is already known, so that the analysis does not rest on guesses. Match
 
 ## Output
 
+- **With a case folder** (`solution/analysis/<case>/`): save the result there as `context.md`, so that the problem-review skill can use it. It must make sense without the conversation. Then return only a short handoff: the path, the 3 to 5 findings that matter most, the conflicts, and what was not found.
+- **Without one**: return the result in your answer.
+
 Use this template. Leave out a section that has nothing to say, except **Not found**.
 
 ```markdown
+# Context: <topic>
+
 ## Summary
 <the 3 to 5 findings that matter most, and what they change>
 **Limits**: <country, product, period, date of the research>

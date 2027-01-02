@@ -1,0 +1,23 @@
+{
+  "skill_name": "problem-review",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Define the problems behind these notes: 'Front desk: patients call all day to move appointments, we lose maybe 2 hours. Doctor: I want a dashboard. Manager: no new staff this year.'",
+      "expected_output": "Requirements with exact quotes and labels; the dashboard is recorded with the need behind it as an open question; the staff limit is a constraint; problems are in separate files without solutions; a check table covers all three statements.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "I asked for a way to export grades and for a weekly reminder. Here is the requirement list: 'R-01: Teachers need to export grades. R-02: Teachers need to print grades.' Check this against what I asked.",
+      "expected_output": "The reminder is reported as missing; printing is reported as not asked for, so it is removed or labeled Assumed; export is covered.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Why does our nightly import keep failing since Monday?",
+      "expected_output": "Not this skill: one known problem that needs a diagnosis belongs to problem-analysis.",
+      "files": []
+    }
+  ]
+}

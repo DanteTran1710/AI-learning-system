@@ -8,6 +8,14 @@
 - Make each title unique. If two roles share an action, name the difference: "Submit a thesis topic", "Approve a submitted topic".
 - Number stories in one sequence across all roles. Never reuse or change an ID.
 
+## Files
+
+In a case folder, each story has its own file: `US-<nn>-<short-name>.md`, for example `US-01-reset-password.md`.
+
+- The file contains exactly one story, in the template below, and nothing else.
+- The ID in the file name and in the story is the same, with two digits: `US-01`.
+- **Source** names at least one problem and one requirement of the case: "P-01; R-02, C-03".
+
 ## Template
 
 > **US-<number>: <title>** (<Must/Should/Could/Won't>: <reason>)
@@ -20,7 +28,7 @@
 > **Rules**: <business rules and non-functional needs>
 > **Dependencies**: <other stories or services>
 > **Assumptions**: <what needs confirmation>
-> **Source**: <business goal, or problem and requirement IDs>
+> **Source**: <business goal, or problem, requirement, and finding IDs>
 
 Leave out any field that has nothing to say, except Source. If a story has no known source, write "unknown" and add an open question.
 

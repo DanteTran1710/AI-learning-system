@@ -18,6 +18,7 @@ Capture the need before writing any story.
 
 - Identify the user roles, what each wants to achieve, and the problem they have today.
 - Use the material available: notes, documents, interviews, existing features.
+- In a case folder (`solution/analysis/<case>/`), start from its results: `requirements.md`, the problem files `P-*.md`, and `context.md`. Every problem leads to at least one story, or to a stated reason why not.
 - Separate stated requirements from assumptions.
 - Ask the user only about gaps that would change the stories; list the rest as open questions.
 
@@ -89,6 +90,10 @@ Check each story against INVEST. Fix any story that fails, then check it again. 
 - Replace vague words ("fast", "easy") with measurable values. If a value is unknown, propose one and mark it as an assumption.
 
 ## Output
+
+**With a case folder**: save each story in its own file there, `US-<nn>-<short-name>.md`, as described in the story format. Do not write a status; the log does that. Then return only items 1, 3, and 4.
+
+**Without one**: return all four items.
 
 1. Summary table: ID, title, role, priority.
 2. The stories, in the template's format.
