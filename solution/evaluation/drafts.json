@@ -1,0 +1,182 @@
+[
+  {
+    "id": "D01",
+    "need": "Payers need to know whether their payment was posted.",
+    "draft": "Follow my payment\nAs a payer, I want to see the state of my payment, so that I know whether the bill is settled.\n1. Given a payment that is not posted, when I open it, then I see \"pending\" and the date I paid.\n2. Given a posted payment, when I open it, then I see \"posted\" and the date.\n3. Given a failed payment, when I open it, then I see that the bill is still unpaid."
+  },
+  {
+    "id": "D02",
+    "need": "Payers need protection against paying the same bill twice.",
+    "draft": "Duplicate check\nAs a user, I want a duplicate check, so that duplicates are checked.\n1. The system checks duplicates."
+  },
+  {
+    "id": "D03",
+    "need": "Payers need proof that they paid a bill.",
+    "draft": "Get a receipt\nAs a payer, I want a receipt for each payment, so that I can prove that I paid.\n1. Given a completed payment, when I open it, then I can save a receipt with the company, amount, and date.\n2. Given a payment that failed, when I open it, then no receipt is offered."
+  },
+  {
+    "id": "D04",
+    "need": "A payment by account number must be blocked when the company's name is missing.",
+    "draft": "Company name field\nAs a developer, I want to add a NOT NULL column company_name to the payments table, so that the data is complete.\n1. Given the migration has run, when a row has no company_name, then the insert fails."
+  },
+  {
+    "id": "D05",
+    "need": "Payers need to notice a wrong account number before they pay.",
+    "draft": "Check the account number\nAs a payer, I want to be warned about a wrong account number, so that my money pays the right bill.\n1. Given an account number that does not exist, when I enter it, then I am told so and cannot pay.\n2. Given a valid account number, when I enter it, then I can continue quickly."
+  },
+  {
+    "id": "D06",
+    "need": "Two payments for the same bill are reviewed, and proceed after 48 hours without weekends.",
+    "draft": "Review two payments\nAs a payer, I want both payments for one bill to be held, so that I can notice a mistake.\n1. Given two payments for the same bill, when the second is confirmed, then both show \"under review\" and the time they will proceed.\n2. Given a hold that starts on Friday at 10:00, when it is Tuesday at 10:00, then both proceed.\n3. Given two payments for different bills, when I confirm them, then no review starts."
+  },
+  {
+    "id": "D07",
+    "need": "Payers need to report a payment error to their bank.",
+    "draft": "Report problems\nAs a payer, I want to report problems easily, so that problems are reported.\n1. Given a problem, when I report it, then it is handled in a good way."
+  },
+  {
+    "id": "D08",
+    "need": "Payment clerks need to find payments that match no customer.",
+    "draft": "See unmatched payments\nAs a payment clerk, I want a list of payments without a customer, so that I can assign them before the customer gets a late fee.\n1. Given a payment whose account number does not exist, when I open the list, then I see its amount, date, and number.\n2. Given an assigned payment, when I open the list, then it is no longer there."
+  },
+  {
+    "id": "D09",
+    "need": "A bill counts as paid on time by the payment date, not the arrival date.",
+    "draft": "Payment date counts\nAs a payer, I want my payment date to count, so that I get no late fee when the transfer is slow.\n1. Given a bill due on Friday that I pay on Friday, when the money arrives on Monday, then the bill is on time.\n2. Given a bill due on Friday that I pay on Saturday, when the money arrives, then the bill is late.\n3. Given a payment on Friday that fails, when I open the bill, then it is unpaid."
+  },
+  {
+    "id": "D10",
+    "need": "Payment clerks need to correct a payment on the wrong account.",
+    "draft": "Move a payment\nAs a payment clerk, I want to move a payment, so that it is on the right account.\n1. Given a wrong payment, when I move it, then it is moved."
+  },
+  {
+    "id": "D11",
+    "need": "Payers need to know that a bill is due soon.",
+    "draft": "Bill reminder\nAs a payer, I want a reminder before a bill is due, so that I can pay on time.\n1. Given an unpaid bill, when it is due in 3 days, then I get one reminder with the company, amount, and date.\n2. Given a paid bill, when the due date comes near, then I get no reminder."
+  },
+  {
+    "id": "D12",
+    "need": "Payers need to know the result of an error report.",
+    "draft": "Result of my report\nAs a payer, I want to know the result, so that I am informed.\n1. Given a closed report, when I open it, then I see whether it was accepted.\n2. Given an open report, when I open it, then I see some information."
+  },
+  {
+    "id": "D13",
+    "need": "Payers need protection against paying the same bill twice.",
+    "draft": "Warn before a second payment\nAs a payer, I want a warning before I pay a bill again, so that I do not lose the use of my money.\n1. Given a bill that I paid, when I start to pay it again, then I see the date and amount of the first payment.\n2. Given that warning, when I cancel, then nothing is paid.\n3. Given a bill that I paid only in part, when I pay the rest, then I get no warning."
+  },
+  {
+    "id": "D14",
+    "need": "Payers need to know whether their payment was posted.",
+    "draft": "Status page\nAs a user, I want a modern status page with a progress bar, so that it looks nice.\n1. Given the page, when it loads, then the progress bar is blue."
+  },
+  {
+    "id": "D15",
+    "need": "Payers need proof that they paid a bill.",
+    "draft": "Receipts\nAs a payer, I want receipts, so that I have receipts.\n1. Given a payment, when I want a receipt, then I get it.\n2. Given no payment, when I want a receipt, then I get an error."
+  },
+  {
+    "id": "D16",
+    "need": "A payment by account number must be blocked when the company's name is missing.",
+    "draft": "Block a payment without the company's name\nAs a payer, I want to be stopped when I forget the company's name, so that my money does not go to the wrong company.\n1. Given an account number and no company name, when I try to pay, then the payment is blocked and I am asked for the name.\n2. Given an account number and a company name, when I try to pay, then I can continue.\n3. Given a name with only spaces, when I try to pay, then it counts as missing."
+  },
+  {
+    "id": "D17",
+    "need": "Two payments for the same bill are reviewed, and proceed after 48 hours without weekends.",
+    "draft": "48-hour job\nAs a system, I want a cron job that runs every hour and updates the status column, so that payments are released.\n1. Given the cron job, when it runs, then the status is updated."
+  },
+  {
+    "id": "D18",
+    "need": "Payers need to notice a wrong account number before they pay.",
+    "draft": "Avoid mistakes\nAs a payer, I want no mistakes, so that everything is correct.\n1. Given any number, when I pay, then it is always the right one."
+  },
+  {
+    "id": "D19",
+    "need": "Payers need to report a payment error to their bank.",
+    "draft": "Report a payment error\nAs a payer, I want to report a wrong payment to my bank, so that someone corrects it.\n1. Given one of my payments, when I report it with a reason, then I get a case number and a date for the answer.\n2. Given a report without a reason, when I send it, then I am asked for one and no case is opened.\n3. Given a payment with an open case, when I report it again, then I see the existing case."
+  },
+  {
+    "id": "D20",
+    "need": "Payment clerks need to find payments that match no customer.",
+    "draft": "Unmatched payments\nAs a clerk, I want to see unmatched payments, so that I can work on them.\n1. Given unmatched payments, when I open the list, then I see them.\n2. Given many unmatched payments, when I open the list, then it is fast."
+  },
+  {
+    "id": "D21",
+    "need": "A bill counts as paid on time by the payment date, not the arrival date.",
+    "draft": "On-time rule\nAs a payer, I want the rule to be fair, so that I am treated fairly.\n1. Given a payment, when it is checked, then the right date is used."
+  },
+  {
+    "id": "D22",
+    "need": "Payment clerks need to correct a payment on the wrong account.",
+    "draft": "Correct a wrong account\nAs a payment clerk, I want to move a payment to the right customer, so that the customer who paid gets no late fee.\n1. Given a payment on the wrong account, when I move it, then it is only on the right account, with its original payment date.\n2. Given an account that does not exist, when I try to move the payment there, then I am told so and nothing changes.\n3. Given a clerk without permission, when they try to move a payment, then they are refused."
+  },
+  {
+    "id": "D23",
+    "need": "Payers need to know that a bill is due soon.",
+    "draft": "Notifications\nAs a user, I want notifications about everything, so that I never miss anything.\n1. Given an event, when it happens, then I am notified by email, SMS, and push."
+  },
+  {
+    "id": "D24",
+    "need": "Payers need to know the result of an error report.",
+    "draft": "Follow my error report\nAs a payer, I want to see the result of my report, so that I know whether I get my money back.\n1. Given an accepted report, when I open it, then I see the amount and the date it will be returned.\n2. Given a refused report, when I open it, then I see the reason and what I can do next.\n3. Given an open report after its answer date, when I open it, then I see that it is overdue."
+  },
+  {
+    "id": "D25",
+    "need": "Payers need to know whether their payment was posted.",
+    "draft": "See if I paid\nAs a payer, I want to see my payments, so that I know what I paid.\n1. Given a payment, when I open my list, then I see the company, amount, and date.\n2. Given no payments, when I open my list, then I see that there are none."
+  },
+  {
+    "id": "D26",
+    "need": "Payers need protection against paying the same bill twice.",
+    "draft": "Second payment\nAs a payer, I want to be warned about a second payment, so that I do not pay twice.\n1. Given a bill that I paid, when I pay it again, then I see a warning.\n2. Given that warning, when I continue, then the payment is made."
+  },
+  {
+    "id": "D27",
+    "need": "Payers need proof that they paid a bill.",
+    "draft": "PDF export\nAs a payer, I want a button that makes a PDF with the pdf-lib library, so that I can download a PDF.\n1. Given a payment, when I click the button, then pdf-lib makes a PDF."
+  },
+  {
+    "id": "D28",
+    "need": "A payment by account number must be blocked when the company's name is missing.",
+    "draft": "Company name\nAs a payer, I want to enter the company's name, so that the payment is correct.\n1. Given no company name, when I pay, then the payment is blocked.\n2. Given a wrong company name, when I pay, then something should happen."
+  },
+  {
+    "id": "D29",
+    "need": "Payers need to notice a wrong account number before they pay.",
+    "draft": "See whose bill I pay\nAs a payer, I want to check the bill before I pay, so that I do not pay the bill of a stranger.\n1. Given an account number that is not mine, when I enter it, then I see a warning and must confirm.\n2. Given an account number that does not exist, when I enter it, then the payment is blocked.\n3. Given that the number cannot be checked now, when I try to pay, then I am told that it is unchecked."
+  },
+  {
+    "id": "D30",
+    "need": "Two payments for the same bill are reviewed, and proceed after 48 hours without weekends.",
+    "draft": "Hold duplicates\nAs a payer, I want duplicates to wait, so that there is time.\n1. Given two payments for one bill, when I confirm the second, then both wait 48 hours.\n2. Given a weekend, when they wait, then it takes longer."
+  },
+  {
+    "id": "D31",
+    "need": "Payers need to report a payment error to their bank.",
+    "draft": "Contact the bank\nAs a payer, I want to tell my bank about a wrong payment, so that it is corrected.\n1. Given a wrong payment, when I report it, then I get a case number.\n2. Given a report, when the bank gets it, then the bank answers soon."
+  },
+  {
+    "id": "D32",
+    "need": "Payment clerks need to find payments that match no customer.",
+    "draft": "AI matching\nAs a clerk, I want artificial intelligence to match all payments, so that no work is left.\n1. Given any payment, when it arrives, then the AI matches it correctly."
+  },
+  {
+    "id": "D33",
+    "need": "A bill counts as paid on time by the payment date, not the arrival date.",
+    "draft": "Use the payment date\nAs a payer, I want the day I pay to count, so that I am not late because of the bank.\n1. Given a bill due today, when I pay today, then it is on time.\n2. Given a bill due yesterday, when I pay today, then it is late."
+  },
+  {
+    "id": "D34",
+    "need": "Payment clerks need to correct a payment on the wrong account.",
+    "draft": "Fix payments\nAs a payment clerk, I want to change the account of a payment, so that the right customer has it.\n1. Given a payment on the wrong account, when I change the account, then the payment is on the new account.\n2. Given an account that does not exist, when I enter it, then I see an error."
+  },
+  {
+    "id": "D35",
+    "need": "Payers need to know that a bill is due soon.",
+    "draft": "Due date alert\nAs a payer, I want to be told about bills, so that I pay them.\n1. Given a bill, when it is due soon, then I get a reminder.\n2. Given a paid bill, when it is due, then I get no reminder."
+  },
+  {
+    "id": "D36",
+    "need": "Payers need to know the result of an error report.",
+    "draft": "Report status\nAs a payer, I want a status, so that there is a status.\n1. Given a report, when time passes, then the status changes."
+  }
+]
